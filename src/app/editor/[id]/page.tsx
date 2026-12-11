@@ -28,6 +28,7 @@ import {
 } from "@/components/editor/AiDiffModal";
 import { EditableCanvas } from "@/components/editor/EditableCanvas";
 import { EditorToolbar } from "@/components/editor/EditorToolbar";
+import { ExportModal } from "@/components/editor/ExportModal";
 import { FullscreenPlayer } from "@/components/editor/FullscreenPlayer";
 import {
   InspectorPanel,
@@ -72,6 +73,7 @@ export default function EditorPage() {
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<"saved" | "saving">("saved");
   const [isPresenting, setIsPresenting] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [mobilePane, setMobilePane] = useState<MobilePane>("canvas");
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>("element");
   const [aiProvider, setAiProvider] = useState<AiProviderId>("auto");
@@ -491,6 +493,7 @@ export default function EditorPage() {
           setInspectorTab("ai");
           setMobilePane("inspector");
         }}
+        onOpenExport={() => setExportOpen(true)}
         onSave={() => void handleManualSave()}
         onPresent={() => setIsPresenting(true)}
       />
@@ -608,6 +611,12 @@ export default function EditorPage() {
         theme={deck.themeSnapshot}
         onConfirm={handleConfirmAiProposal}
         onReject={() => setPendingProposal(null)}
+      />
+
+      <ExportModal
+        open={exportOpen}
+        presentation={deck}
+        onClose={() => setExportOpen(false)}
       />
 
       {isPresenting ? (

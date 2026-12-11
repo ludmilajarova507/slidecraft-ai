@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   BarChart3,
   Check,
+  Download,
   GitBranch,
   Image as ImageIcon,
   Play,
@@ -30,6 +31,7 @@ interface EditorToolbarProps {
     kind: "text" | "image" | "table" | "chart" | "diagram" | "shape"
   ) => void;
   onOpenAiPanel: () => void;
+  onOpenExport: () => void;
   onSave: () => void;
   onPresent: () => void;
 }
@@ -45,6 +47,7 @@ export function EditorToolbar({
   onRedo,
   onAddElement,
   onOpenAiPanel,
+  onOpenExport,
   onSave,
   onPresent,
 }: EditorToolbarProps) {
@@ -147,6 +150,15 @@ export function EditorToolbar({
             <Save className="w-3.5 h-3.5" />
           )}
           <span className="hidden sm:inline">Сохранить</span>
+        </button>
+        <button
+          type="button"
+          onClick={onOpenExport}
+          data-testid="btn-open-export"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+        >
+          <Download className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">Экспорт</span>
         </button>
         <button
           type="button"
