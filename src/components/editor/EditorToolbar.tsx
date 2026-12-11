@@ -10,6 +10,7 @@ import {
   Play,
   Redo2,
   Save,
+  Sparkles,
   Square,
   Table2,
   Type,
@@ -28,6 +29,7 @@ interface EditorToolbarProps {
   onAddElement: (
     kind: "text" | "image" | "table" | "chart" | "diagram" | "shape"
   ) => void;
+  onOpenAiPanel: () => void;
   onSave: () => void;
   onPresent: () => void;
 }
@@ -42,6 +44,7 @@ export function EditorToolbar({
   onUndo,
   onRedo,
   onAddElement,
+  onOpenAiPanel,
   onSave,
   onPresent,
 }: EditorToolbarProps) {
@@ -124,6 +127,15 @@ export function EditorToolbar({
         <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-mono-code text-[var(--text-muted)]">
           {saveStatus === "saving" ? "Сохранение..." : "Сохранено"}
         </span>
+        <button
+          type="button"
+          onClick={onOpenAiPanel}
+          data-testid="btn-open-ai-panel"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--accent-primary)]/40 bg-[#fdf2ef] text-xs font-semibold text-[var(--accent-primary)] hover:bg-[#fbe6e0] transition-colors"
+        >
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>AI-правка</span>
+        </button>
         <button
           type="button"
           onClick={onSave}

@@ -14,14 +14,17 @@ import {
   Palette,
   Plus,
   Sliders,
+  Sparkles,
   Trash2,
   Underline,
   Upload,
 } from "lucide-react";
 import type {
+  AiProviderId,
   ChartKind,
   DiagramVariant,
   FontFamilyId,
+  Presentation,
   ShapeKind,
   Slide,
   SlideElement,
@@ -29,14 +32,25 @@ import type {
   ThemeDesignTokens,
 } from "@/lib/types";
 import { LAYOUT_GALLERY } from "@/lib/layouts/templates";
+import { AiCommandPanel } from "@/components/editor/AiCommandPanel";
+import type { AiEditProposalPayload } from "@/components/editor/AiDiffModal";
 
-type InspectorTab = "element" | "layout" | "style";
+export type InspectorTab = "element" | "layout" | "style" | "ai";
 
 interface InspectorPanelProps {
+  deck: Presentation;
+  slideIndex: number;
   slide: Slide;
   selectedElement: SlideElement | null;
   themes: ThemeDesignTokens[];
   currentThemeId: string;
+  controlledTab?: InspectorTab;
+  aiProvider: AiProviderId;
+  groqModelName?: string;
+  geminiModelName?: string;
+  onControlledTabChange?: (tab: InspectorTab) => void;
+  onAiProviderChange: (provider: AiProviderId) => void;
+  onAiProposalReady: (proposal: AiEditProposalPayload) => void;
   onUpdateElement: (nextElement: SlideElement, label: string) => void;
   onDeleteElement: (id: string) => void;
   onDuplicateElement: (id: string) => void;
@@ -54,10 +68,19 @@ const FONT_OPTIONS: FontFamilyId[] = [
 ];
 
 export function InspectorPanel({
+  deck,
+  slideIndex,
   slide,
   selectedElement,
   themes,
   currentThemeId,
+  controlledTab,
+  aiProvider,
+  groqModelName,
+  geminiModelName,
+  onControlledTabChange,
+  onAiProviderChange,
+  onAiProposalReady,
   onUpdateElement,
   onDeleteElement,
   onDuplicateElement,
@@ -66,7 +89,12 @@ export function InspectorPanel({
   onUpdateSlideMeta,
   onSwitchTheme,
 }: InspectorPanelProps) {
-  const [tab, setTab] = useState<InspectorTab>("element");
+  const [internalTab, setInternalTab] = useState<InspectorTab>("element");
+  const tab = controlledTab ?? internalTab;
+  const setTab = (next: InspectorTab) => {
+    setInternalTab(next);
+    onControlledTabChange?.(next);
+  };
 
   const activeTab: InspectorTab =
     !selectedElement && tab === "element" ? "layout" : tab;
@@ -90,12 +118,13 @@ export function InspectorPanel({
 
   return (
     <div className="h-full flex flex-col">
-      <div className="p-2 border-b border-[var(--border-hairline)] grid grid-cols-3 gap-1 bg-[var(--bg-surface)]">
+      <div className="p-2 border-b border-[var(--border-hairline)] grid grid-cols-4 gap-1 bg-[var(--bg-surface)]">
         {(
           [
-            { id: "element", label: "Элемент", icon: Sliders },
+            { id: "element", label: "Блок", icon: Sliders },
             { id: "layout", label: "Макет", icon: LayoutGrid },
             { id: "style", label: "Стиль", icon: Palette },
+            { id: "ai", label: "AI", icon: Sparkles },
           ] as const
         ).map((item) => {
           const Icon = item.icon;
@@ -998,6 +1027,19 @@ export function InspectorPanel({
               );
             })}
           </div>
+        ) : null}
+
+        {activeTab === "ai" ? (
+          <AiCommandPanel
+            deck={deck}
+            slideIndex={slideIndex}
+            selectedElement={selectedElement}
+            provider={aiProvider}
+            groqModelName={groqModelName}
+            geminiModelName={geminiModelName}
+            onProviderChange={onAiProviderChange}
+            onProposalReady={onAiProposalReady}
+          />
         ) : null}
       </div>
     </div>

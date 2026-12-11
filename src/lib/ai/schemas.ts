@@ -156,3 +156,33 @@ export const AiEditBlueprintsResponseSchema = z.object({
 export type AiEditBlueprintsResponse = z.infer<
   typeof AiEditBlueprintsResponseSchema
 >;
+
+export const AiElementEditResponseSchema = z.object({
+  summary: z.string().min(1),
+  updatedText: z.string().optional(),
+  convertToChart: z
+    .object({
+      chartType: z.enum(["bar", "line", "pie", "donut"]),
+      title: z.string().min(1),
+      labels: z.array(z.string()).min(2),
+      series: z
+        .array(
+          z.object({
+            name: z.string().min(1),
+            values: z.array(z.number()),
+          })
+        )
+        .min(1),
+    })
+    .optional(),
+  convertToTable: z
+    .object({
+      headers: z.array(z.string()).min(2),
+      rows: z.array(z.array(z.string())).min(1),
+    })
+    .optional(),
+});
+
+export type AiElementEditResponse = z.infer<
+  typeof AiElementEditResponseSchema
+>;

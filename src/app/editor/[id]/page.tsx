@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import type {
+  AiProviderId,
   Slide,
   SlideElement,
   SlideLayoutId,
@@ -21,10 +22,17 @@ import {
 } from "@/lib/styles/themes";
 import { convertSlideLayout } from "@/lib/layouts/templates";
 import { useHistory } from "@/hooks/useHistory";
+import {
+  AiDiffModal,
+  type AiEditProposalPayload,
+} from "@/components/editor/AiDiffModal";
 import { EditableCanvas } from "@/components/editor/EditableCanvas";
 import { EditorToolbar } from "@/components/editor/EditorToolbar";
 import { FullscreenPlayer } from "@/components/editor/FullscreenPlayer";
-import { InspectorPanel } from "@/components/editor/InspectorPanel";
+import {
+  InspectorPanel,
+  type InspectorTab,
+} from "@/components/editor/InspectorPanel";
 import { SlideSidebar } from "@/components/editor/SlideSidebar";
 import {
   createDefaultChartElement,
@@ -65,6 +73,14 @@ export default function EditorPage() {
   const [saveStatus, setSaveStatus] = useState<"saved" | "saving">("saved");
   const [isPresenting, setIsPresenting] = useState(false);
   const [mobilePane, setMobilePane] = useState<MobilePane>("canvas");
+  const [inspectorTab, setInspectorTab] = useState<InspectorTab>("element");
+  const [aiProvider, setAiProvider] = useState<AiProviderId>("auto");
+  const [pendingProposal, setPendingProposal] =
+    useState<AiEditProposalPayload | null>(null);
+  const [aiModels, setAiModels] = useState<{
+    gemini: string;
+    groq: string;
+  }>({ gemini: "gemini-4-hydrogen", groq: "openai/gpt-oss-120b" });
 
   useEffect(() => {
     let active = true;
@@ -73,13 +89,22 @@ export default function EditorPage() {
         if (active) setLoading(false);
         return;
       }
-      const [loadedDeck, styles] = await Promise.all([
+      const [loadedDeck, styles, statusRes] = await Promise.all([
         getPresentation(id),
         listCustomStyles(),
+        fetch("/api/ai/status")
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
       ]);
       if (!active) return;
       if (loadedDeck) {
         initHistory(loadedDeck);
+      }
+      if (statusRes?.providers) {
+        setAiModels({
+          gemini: statusRes.providers.gemini?.model ?? "gemini-4-hydrogen",
+          groq: statusRes.providers.groq?.model ?? "openai/gpt-oss-120b",
+        });
       }
       setCustomStyles(styles);
       setLoading(false);
@@ -398,6 +423,21 @@ export default function EditorPage() {
     commit(updated, `Смена стиля: ${theme.name}`);
   };
 
+  const handleConfirmAiProposal = (proposal: AiEditProposalPayload) => {
+    if (!deck) return;
+    // Атомарная фиксация массовой AI-правки: вся операция отменяется одним нажатием Undo
+    commit(
+      { ...deck, slides: proposal.afterSlides },
+      `AI-правка: ${proposal.summary}`
+    );
+    setSelectedSlideIndex((prev) =>
+      Math.max(0, Math.min(proposal.afterSlides.length - 1, prev))
+    );
+    setSelectedElementId(null);
+    setEditingTextId(null);
+    setPendingProposal(null);
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center text-sm text-[var(--text-secondary)]">
@@ -447,6 +487,10 @@ export default function EditorPage() {
           setEditingTextId(null);
         }}
         onAddElement={handleAddElement}
+        onOpenAiPanel={() => {
+          setInspectorTab("ai");
+          setMobilePane("inspector");
+        }}
         onSave={() => void handleManualSave()}
         onPresent={() => setIsPresenting(true)}
       />
@@ -535,10 +579,19 @@ export default function EditorPage() {
           }`}
         >
           <InspectorPanel
+            deck={deck}
+            slideIndex={safeSlideIndex}
             slide={currentSlide}
             selectedElement={selectedElement}
             themes={allThemes}
             currentThemeId={deck.themeId}
+            controlledTab={inspectorTab}
+            aiProvider={aiProvider}
+            groqModelName={aiModels.groq}
+            geminiModelName={aiModels.gemini}
+            onControlledTabChange={setInspectorTab}
+            onAiProviderChange={setAiProvider}
+            onAiProposalReady={(proposal) => setPendingProposal(proposal)}
             onUpdateElement={handleUpdateElementFromInspector}
             onDeleteElement={handleDeleteElement}
             onDuplicateElement={handleDuplicateElement}
@@ -549,6 +602,13 @@ export default function EditorPage() {
           />
         </aside>
       </div>
+
+      <AiDiffModal
+        proposal={pendingProposal}
+        theme={deck.themeSnapshot}
+        onConfirm={handleConfirmAiProposal}
+        onReject={() => setPendingProposal(null)}
+      />
 
       {isPresenting ? (
         <FullscreenPlayer
