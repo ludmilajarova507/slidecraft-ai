@@ -28,12 +28,12 @@
 
 ## Шаг 3. AI-архитектура (Gemini Hydrogen + Groq), Fallback и контроль переполнения
 
-- [ ] **3.1** Реализовать клиент Gemini (`src/lib/ai/gemini.ts`) через `@google/genai` (Interactions API, `gemini-4-hydrogen`) с поддержкой стриминга и JSON-вывода.
-- [ ] **3.2** Реализовать клиент Groq (`src/lib/ai/groq.ts`, `openai/gpt-oss-120b` по `GROQ_BASE_URL`) с поддержкой стриминга и JSON-вывода.
-- [ ] **3.3** Реализовать серверный AI-роутер (`src/lib/ai/router.ts`) с автоматическим fallback между провайдерами при ошибках/лимитах, ручным выбором модели и диагностическим роутом `/api/ai/status`.
-- [ ] **3.4** Реализовать промпты и Zod-схемы (`src/lib/ai/prompts.ts`, `src/lib/ai/schemas.ts`) и галерею шаблонов композиций (`src/lib/layouts/`).
-- [ ] **3.5** Реализовать модуль контроля переполнения (`src/lib/layout/overflow-guard.ts`): адаптация шрифта, смена композиции, перенос материала на следующий слайд и защита от некорректного разрыва слов.
-- [ ] **3.6** Выполнить проверки `npm run lint`, `npm run typecheck`, `npm run build`.
+- [x] **3.1** Реализовать клиент Gemini (`src/lib/ai/gemini.ts`) через `@google/genai` (Interactions API, `gemini-4-hydrogen`) с поддержкой стриминга и JSON-вывода.
+- [x] **3.2** Реализовать клиент Groq (`src/lib/ai/groq.ts`, `openai/gpt-oss-120b` по `GROQ_BASE_URL`) с поддержкой стриминга и JSON-вывода.
+- [x] **3.3** Реализовать серверный AI-роутер (`src/lib/ai/router.ts`) с автоматическим fallback между провайдерами при ошибках/лимитах, ручным выбором модели и диагностическим роутом `/api/ai/status`.
+- [x] **3.4** Реализовать промпты и Zod-схемы (`src/lib/ai/prompts.ts`, `src/lib/ai/schemas.ts`) и галерею шаблонов композиций (`src/lib/layouts/`).
+- [x] **3.5** Реализовать модуль контроля переполнения (`src/lib/layout/overflow-guard.ts`): адаптация шрифта, смена композиции, перенос материала на следующий слайд и защита от некорректного разрыва слов.
+- [x] **3.6** Выполнить проверки `npm run lint`, `npm run typecheck`, `npm run build`.
 
 ---
 
