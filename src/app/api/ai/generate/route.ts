@@ -142,7 +142,19 @@ export async function POST(req: Request) {
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
+      let closed = false;
+      const safeClose = () => {
+        if (!closed) {
+          closed = true;
+          try {
+            controller.close();
+          } catch {
+            // Игнорируем повторное закрытие потока
+          }
+        }
+      };
       const send = (event: string, data: unknown) => {
+        if (closed) return;
         controller.enqueue(encoder.encode(formatSse(event, data)));
       };
 
@@ -199,7 +211,6 @@ export async function POST(req: Request) {
               fallbackTriggered: false,
             },
           });
-          controller.close();
           return;
         }
 
@@ -209,7 +220,6 @@ export async function POST(req: Request) {
             message:
               "Не заданы GEMINI_API_KEY или GROQ_API_KEY в .env.local. Вы можете добавить ключи или собрать локальную структуру без API.",
           });
-          controller.close();
           return;
         }
 
@@ -375,7 +385,7 @@ export async function POST(req: Request) {
           });
         }
       } finally {
-        controller.close();
+        safeClose();
       }
     },
   });

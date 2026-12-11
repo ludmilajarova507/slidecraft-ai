@@ -70,12 +70,32 @@ export function buildStructuredDeckLocally(input: {
   ];
 
   for (let i = 1; i < count; i++) {
+    const startIdx = Math.floor(((i - 1) * chunks.length) / Math.max(1, count - 1));
+    const endIdx = Math.max(
+      startIdx + 1,
+      Math.floor((i * chunks.length) / Math.max(1, count - 1))
+    );
+    const sliceChunks = chunks.slice(startIdx, endIdx);
     const chunkA =
+      sliceChunks[0] ??
       chunks[i % Math.max(1, chunks.length)] ??
       `Ключевой тезис раздела ${i}: развитие продукта и измеримые цели.`;
     const chunkB =
-      chunks[(i + 1) % Math.max(1, chunks.length)] ??
+      sliceChunks.slice(1).join("\n\n") ||
+      chunks[(i + 1) % Math.max(1, chunks.length)] ||
       `Практические шаги и контроль качества выполнения на этапе ${i}.`;
+
+    if (input.mode === "preserve") {
+      blueprints.push({
+        layoutId: "two-columns",
+        title: `Раздел ${i}: ${deckTitle.slice(0, 40)}`,
+        columns: [
+          { heading: "Исходный материал", body: chunkA },
+          { heading: "Продолжение раздела", body: chunkB },
+        ],
+      });
+      continue;
+    }
 
     if (i === count - 1) {
       blueprints.push({

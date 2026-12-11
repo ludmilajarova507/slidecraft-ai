@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     "node_modules/**",
     "test-results/**",
     "playwright-report/**",
+    "tests/e2e/fixtures/.generated/**",
     "next-env.d.ts",
   ]),
 ]);
